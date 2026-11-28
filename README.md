@@ -15,12 +15,13 @@ ni conserva las fotos que actualmente se guardan en el disco del servidor.
    - **Build command:** `npm run build`
    - **Build output directory:** `dist`
    - **Node.js version:** `20` o posterior
-3. En **Settings → Environment variables**, agrega `VITE_API_URL` con la URL
-   HTTPS pública del API, por ejemplo `https://api.example.com`. Esta variable
-   se incorpora al cliente durante el build; no pongas secretos en variables
+3. El cliente usa `https://date-08wb.onrender.com` para builds de producción y
+   `http://localhost:5000` durante el desarrollo local. Si cambias la URL del
+   API, define `VITE_API_URL` en **Settings → Environment variables**. Se
+   incorpora al cliente durante el build; no pongas secretos en variables
    `VITE_*`.
-4. Configura la misma variable para **Production** y **Preview** si se usarán
-   esos entornos. Vuelve a desplegar después de cambiarla.
+4. Si defines `VITE_API_URL`, configúrala para **Production** y **Preview**
+   según corresponda. Vuelve a desplegar después de cambiarla.
 5. Si usas un dominio propio, agrégalo en Pages y también en la configuración
    del API descrita abajo.
 

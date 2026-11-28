@@ -19,7 +19,10 @@ const temporaryUploadsDirectory = path.join(serverDirectory, '.upload-tmp');
 const allowedOrigins = new Set([
   'http://localhost:5173',
   'http://127.0.0.1:5173',
-  ...(process.env.CLIENT_ORIGIN || '').split(',').map((origin) => origin.trim()).filter(Boolean)
+  ...(process.env.CLIENT_ORIGIN || '')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean)
 ]);
 const imageExtensions = new Map([
   ['image/jpeg', 'jpg'],
