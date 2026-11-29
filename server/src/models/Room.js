@@ -17,6 +17,15 @@ const contentBlockSchema = new mongoose.Schema({
   }
 });
 
+const pushSubscriptionSchema = new mongoose.Schema({
+  endpoint: { type: String, required: true, maxlength: 2048 },
+  expirationTime: { type: Number, default: null },
+  keys: {
+    p256dh: { type: String, required: true, maxlength: 256 },
+    auth: { type: String, required: true, maxlength: 256 }
+  }
+}, { _id: false });
+
 const eventSchema = new mongoose.Schema(
   {
     tipo: { type: String, enum: ['mensaje', 'foto', 'lugar', 'pregunta', 'timer', 'momento'], required: true },
@@ -230,6 +239,7 @@ const roomSchema = new mongoose.Schema(
     },
     paginas: { type: [pageSchema], default: [] },
     eventos: { type: [eventSchema], default: [] },
+    pushSubscriptions: { type: [pushSubscriptionSchema], default: [] },
     estado: { type: String, enum: ['activo', 'terminado'], default: 'activo' }
   },
   {
@@ -240,6 +250,7 @@ const roomSchema = new mongoose.Schema(
           room.codigoCompleto = room.codigo;
         }
         delete room.codigo;
+        delete room.pushSubscriptions;
         return room;
       }
     }

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams } from 'react-router-dom';
 import { api, assetUrl } from '../api.js';
+import GuestPushNotifications from '../components/GuestPushNotifications.jsx';
 import InstallPwaButton from '../components/InstallPwaButton.jsx';
 import { PhotoFrame } from '../components/PhotoFrame.jsx';
 import { TimerCountdown, timerCompletionKey } from '../components/TimerCountdown.jsx';
@@ -200,6 +201,7 @@ export default function InvitadoPage() {
             <p>Aún no hay eventos para mostrar.</p>
           )}
           {answerFeedback && <p className="notice" role="status">{answerFeedback}</p>}
+          <GuestPushNotifications codigoCompleto={codigoCompleto} />
           {room.esperandoInicio && <InstallPwaButton codigoCompleto={codigoCompleto} />}
         </section>
       </main>
@@ -314,6 +316,7 @@ export default function InvitadoPage() {
             );
           })}
         </div>
+        <GuestPushNotifications codigoCompleto={codigoCompleto} />
         {whatsappEvents.length > 0 ? (
           <div className="guest-page-footer">
             <input

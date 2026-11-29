@@ -32,7 +32,17 @@ Despliega `server/` en un servicio Node.js compatible con Express. Usa
 - `JWT_SECRET`: secreto aleatorio largo para firmar las sesiones.
 - `CLIENT_ORIGIN`: origen(es) permitido(s) por CORS, separados por comas. Por
   ejemplo: `https://mi-proyecto.workers.dev,https://www.midominio.com`.
+- `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `VAPID_SUBJECT`: credenciales para
+  Web Push. Genera un par desde `server/` con `npx web-push generate-vapid-keys`
+  y guarda los valores como variables privadas del servicio (la clave pública
+  se entrega al cliente mediante el API). Usa, por ejemplo,
+  `VAPID_SUBJECT=mailto:tu-correo@example.com`.
 - `PORT`: solo si el proveedor no lo configura automáticamente.
+
+El Invitado debe pulsar **Activar notificaciones** y aceptar el permiso del
+navegador. iPhone requiere iOS 16.4 o posterior y que la cita se haya agregado
+a la pantalla de inicio. Se notifica al iniciar/liberar páginas o eventos y al
+publicar un evento «En el momento».
 
 El API sirve fotos desde `server/uploads/`. El almacenamiento local de algunos
 proveedores se borra al reiniciar o volver a desplegar; para conservar las

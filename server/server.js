@@ -3,6 +3,7 @@ import cors from 'cors';
 import express from 'express';
 import jwt from 'jsonwebtoken';
 import multer from 'multer';
+import { sendNotification, setVapidDetails } from 'web-push';
 import { fileTypeFromFile } from 'file-type';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
@@ -24,6 +25,13 @@ const allowedOrigins = new Set([
     .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter(Boolean)
 ]);
+const vapidPublicKey = process.env.VAPID_PUBLIC_KEY || '';
+const vapidPrivateKey = process.env.VAPID_PRIVATE_KEY || '';
+const vapidSubject = process.env.VAPID_SUBJECT || '';
+const webPushConfigured = Boolean(vapidPublicKey && vapidPrivateKey && vapidSubject);
+if (webPushConfigured) {
+  setVapidDetails(vapidSubject, vapidPublicKey, vapidPrivateKey);
+}
 const imageExtensions = new Map([
   ['image/jpeg', 'jpg'],
   ['image/png', 'png'],
@@ -68,6 +76,46 @@ function httpError(status, message) {
   const error = new Error(message);
   error.status = status;
   return error;
+}
+
+async function notifyGuestOfNewEvent(room) {
+  const subscriptions = room.pushSubscriptions || [];
+  if (!subscriptions.length) return;
+  if (!webPushConfigured) {
+    console.error('Hay suscripciones push, pero faltan las variables VAPID.');
+    return;
+  }
+
+  const payload = JSON.stringify({
+    title: 'La Cita Perfecta',
+    body: 'Llegó un nuevo evento a tu cita.',
+    url: `/cita/${encodeURIComponent(room.codigoCompleto)}`
+  });
+  const expiredEndpoints = new Set();
+  const results = await Promise.allSettled(subscriptions.map((subscription) => (
+    sendNotification(subscription.toObject(), payload)
+  )));
+
+  results.forEach((result, index) => {
+    if (result.status === 'fulfilled') return;
+    const error = result.reason;
+    if ([404, 410].includes(error?.statusCode)) {
+      expiredEndpoints.add(subscriptions[index].endpoint);
+      return;
+    }
+    console.error('No se pudo enviar una notificación push:', error?.message || error);
+  });
+
+  if (expiredEndpoints.size) {
+    room.pushSubscriptions = room.pushSubscriptions.filter(
+      (subscription) => !expiredEndpoints.has(subscription.endpoint)
+    );
+    try {
+      await room.save();
+    } catch (error) {
+      console.error('No se pudieron eliminar suscripciones push caducadas:', error.message);
+    }
+  }
 }
 
 function requireAdmin(req, res, next) {
@@ -444,6 +492,13 @@ app.get('/manifest/:codigo', (req, res) => {
         { src: '/icon-512.png', sizes: '512x512', type: 'image/png' }
       ]
     });
+});
+
+app.get('/api/push/public-key', (_req, res) => {
+  if (!webPushConfigured) {
+    return res.status(503).json({ message: 'Las notificaciones push todavía no están configuradas.' });
+  }
+  return res.json({ publicKey: vapidPublicKey });
 });
 
 app.post('/api/admin/login', (req, res) => {
@@ -823,6 +878,61 @@ app.get('/api/rooms/:codigoCompleto', async (req, res, next) => {
   }
 });
 
+app.post('/api/rooms/:codigoCompleto/push-subscriptions', async (req, res, next) => {
+  try {
+    if (!webPushConfigured) {
+      return res.status(503).json({ message: 'Las notificaciones push todavía no están configuradas.' });
+    }
+
+    const subscription = req.body;
+    const endpoint = subscription?.endpoint;
+    const p256dh = subscription?.keys?.p256dh;
+    const auth = subscription?.keys?.auth;
+    let endpointUrl;
+    if (typeof endpoint !== 'string') {
+      return res.status(400).json({ message: 'La suscripción push no es válida.' });
+    }
+    try {
+      endpointUrl = new URL(endpoint);
+    } catch {
+      return res.status(400).json({ message: 'La suscripción push no es válida.' });
+    }
+    if (
+      endpointUrl.protocol !== 'https:'
+      || endpoint.length > 2048
+      || typeof p256dh !== 'string'
+      || p256dh.length > 256
+      || typeof auth !== 'string'
+      || auth.length > 256
+    ) {
+      return res.status(400).json({ message: 'La suscripción push no es válida.' });
+    }
+
+    const room = await findRoomByCode(req.params.codigoCompleto.trim());
+    if (!room) {
+      return res.status(404).json({ message: 'No se encontró un cuarto con ese código.' });
+    }
+
+    room.pushSubscriptions = [
+      ...room.pushSubscriptions.filter((saved) => saved.endpoint !== endpoint),
+      {
+        endpoint,
+        expirationTime: Number.isFinite(subscription.expirationTime)
+          ? subscription.expirationTime
+          : null,
+        keys: { p256dh, auth }
+      }
+    ].slice(-10);
+    await room.save();
+    return res.json({ message: 'Notificaciones activadas.' });
+  } catch (error) {
+    if (error.name === 'ValidationError' || error.name === 'CastError') {
+      return res.status(400).json({ message: error.message });
+    }
+    return next(error);
+  }
+});
+
 app.post('/api/rooms/:codigoCompleto/mandar-primer-mensaje', async (req, res, next) => {
   try {
     const room = await findRoomByCode(req.params.codigoCompleto.trim());
@@ -845,6 +955,7 @@ app.post('/api/rooms/:codigoCompleto/mandar-primer-mensaje', async (req, res, ne
 
     releaseFirstPage(room);
     await room.save();
+    await notifyGuestOfNewEvent(room);
     return res.json(hostRoomResponse(room));
   } catch (error) {
     return next(error);
@@ -871,6 +982,7 @@ app.post('/api/rooms/:codigoCompleto/paginas/:pageId/liberar-siguiente', async (
     }
 
     await room.save();
+    await notifyGuestOfNewEvent(room);
     return res.json(hostRoomResponse(room));
   } catch (error) {
     return next(error);
@@ -898,6 +1010,7 @@ app.post('/api/rooms/:codigoCompleto/eventos/:eventId/liberar-siguiente', async 
     }
 
     await room.save();
+    await notifyGuestOfNewEvent(room);
     return res.json(hostRoomResponse(room));
   } catch (error) {
     return next(error);
@@ -1149,6 +1262,7 @@ app.post('/api/rooms/:codigoCompleto/eventos/:eventId/publicar-momento', receive
     event.mensajeMomento = mensajeMomento;
     event.momentoPublicadoEn = new Date();
     await room.save();
+    await notifyGuestOfNewEvent(room);
     return res.json(hostRoomResponse(room));
   } catch (error) {
     await removeFiles([

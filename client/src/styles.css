@@ -765,6 +765,8 @@ button:disabled { opacity: .7; cursor: wait; }
 .install-app-prompt > p { margin: 0; text-align: center; }
 .install-app-button { justify-self: center; }
 .install-app-instructions { margin: 0; }
+.guest-push-notifications { display: grid; justify-items: center; gap: 8px; }
+.guest-push-feedback { margin: 0; font-size: .9rem; }
 @keyframes event-landing-enter {
   from { opacity: 0; transform: translateY(24px) scale(.985); }
   to { opacity: 1; transform: translateY(0) scale(1); }
