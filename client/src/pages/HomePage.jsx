@@ -1,15 +1,27 @@
-import React from 'react';
-import { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 export default function HomePage() {
   const [codigoCompleto, setCodigoCompleto] = useState('');
   const navigate = useNavigate();
 
+  useEffect(() => {
+    const savedCode = localStorage.getItem('miCita');
+    if (savedCode) navigate(`/cita/${encodeURIComponent(savedCode)}`, { replace: true });
+  }, [navigate]);
+
   function enterRoom(event) {
     event.preventDefault();
     const roomCode = codigoCompleto.trim();
-    if (roomCode) navigate(`/rooms/${encodeURIComponent(roomCode)}/invitado`);
+    if (roomCode) {
+      localStorage.setItem('miCita', roomCode);
+      const manifestLink = document.getElementById('manifest-link');
+      if (!manifestLink) {
+        throw new Error('No se encontró el enlace al manifest de la cita.');
+      }
+      manifestLink.href = `/manifest/${encodeURIComponent(roomCode)}`;
+      navigate(`/cita/${encodeURIComponent(roomCode)}`);
+    }
   }
 
   return (

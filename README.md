@@ -1,32 +1,25 @@
 # DATE
 
-## Publicar el cliente en Cloudflare Pages
+## Publicar el cliente en Cloudflare Workers
 
-Cloudflare Pages publica el cliente React/Vite como sitio estático. El API de
-`server/` es una aplicación Express separada: debe desplegarse en un servicio
-que ejecute Node.js y pueda conectarse a MongoDB. Pages no ejecuta este servidor
-ni conserva las fotos que actualmente se guardan en el disco del servidor.
+El cliente React/Vite se sirve como assets estáticos mediante un Cloudflare
+Worker. El API de `server/` es una aplicación Express separada: debe desplegarse
+en un servicio que ejecute Node.js y pueda conectarse a MongoDB. El Worker
+reenvía `/manifest/:codigo` al API para entregar el manifest desde el mismo
+origen que la aplicación.
 
-### Configuración de Pages
+### Build y despliegue del cliente
 
-1. Importa el repositorio en Cloudflare Pages y elige **Create a Pages project**.
-2. Usa estos valores de build:
-   - **Root directory:** `client`
-   - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-   - **Node.js version:** `20` o posterior
-3. El cliente usa `https://date-08wb.onrender.com` para builds de producción y
-   `http://localhost:5000` durante el desarrollo local. Si cambias la URL del
-   API, define `VITE_API_URL` en **Settings → Environment variables**. Se
-   incorpora al cliente durante el build; no pongas secretos en variables
-   `VITE_*`.
-4. Si defines `VITE_API_URL`, configúrala para **Production** y **Preview**
-   según corresponda. Vuelve a desplegar después de cambiarla.
-5. Si usas un dominio propio, agrégalo en Pages y también en la configuración
-   del API descrita abajo.
+Desde `client/`, ejecuta `npm ci`, `npm run build` y `npx wrangler deploy`.
+Inicia sesión con `npx wrangler login` si Wrangler lo solicita. El archivo
+`client/wrangler.jsonc` publica `dist/` y configura la URL del API como
+`API_URL`. Si cambias la URL del API, actualízala también en `client/src/api.js`
+o define `VITE_API_URL` durante el build. No pongas secretos en variables
+`VITE_*`.
 
-`client/public/_redirects` envía las rutas de React Router a `index.html`, así
-que enlaces como `/rooms/codigo/invitado` funcionan al abrirlos directamente.
+La ruta `/cita/:codigo` abre la experiencia del Invitado; el manifest dinámico
+se sirve por `/manifest/:codigo`. El API debe permitir el origen público del
+Worker mediante `CLIENT_ORIGIN`.
 
 ### Desplegar y configurar el API
 
@@ -38,7 +31,7 @@ Despliega `server/` en un servicio Node.js compatible con Express. Usa
 - `ADMIN_PASSWORD`: contraseña de administración.
 - `JWT_SECRET`: secreto aleatorio largo para firmar las sesiones.
 - `CLIENT_ORIGIN`: origen(es) permitido(s) por CORS, separados por comas. Por
-  ejemplo: `https://mi-proyecto.pages.dev,https://www.midominio.com`.
+  ejemplo: `https://mi-proyecto.workers.dev,https://www.midominio.com`.
 - `PORT`: solo si el proveedor no lo configura automáticamente.
 
 El API sirve fotos desde `server/uploads/`. El almacenamiento local de algunos
@@ -50,5 +43,5 @@ almacenamiento de objetos antes de producción.
 
 Antes de publicar, desde `client/` ejecuta `npm ci` y `npm run build`. Comprueba
 que el API desplegado responda en su URL y que su `CLIENT_ORIGIN` incluya el
-origen exacto de Pages. Luego prueba la administración, una ruta de invitado
-abierta directamente y la carga de fotos.
+origen exacto del Worker. Luego prueba la administración, una ruta de invitado
+abierta directamente, la instalación de una cita y la carga de fotos.

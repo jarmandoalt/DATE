@@ -1,8 +1,14 @@
 {
   "name": "dateperfect",
+  "main": "./worker.js",
   "compatibility_date": "2026-11-28",
+  "vars": {
+    "API_URL": "https://date-08wb.onrender.com"
+  },
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/manifest/*"]
   }
 }

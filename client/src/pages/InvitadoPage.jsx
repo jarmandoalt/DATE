@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams } from 'react-router-dom';
 import { api, assetUrl } from '../api.js';
+import InstallPwaButton from '../components/InstallPwaButton.jsx';
 import { PhotoFrame } from '../components/PhotoFrame.jsx';
 import { TimerCountdown, timerCompletionKey } from '../components/TimerCountdown.jsx';
 import { useRoom } from '../hooks/useRoom.js';
@@ -199,6 +200,7 @@ export default function InvitadoPage() {
             <p>Aún no hay eventos para mostrar.</p>
           )}
           {answerFeedback && <p className="notice" role="status">{answerFeedback}</p>}
+          {room.esperandoInicio && <InstallPwaButton codigoCompleto={codigoCompleto} />}
         </section>
       </main>
     );

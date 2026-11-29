@@ -743,6 +743,9 @@ button:disabled { opacity: .7; cursor: wait; }
 .guest-page-footer .whatsapp-proof-button:hover { background: #1f633b; }
 .event-landing-card .whatsapp-share { width: 100%; }
 .guest-room-page > .event-landing-card { margin: 0; }
+.install-app-button { justify-self: center; }
+.install-app-button[hidden] { display: none; }
+.install-app-instructions { justify-self: center; margin: 0; }
 @keyframes event-landing-enter {
   from { opacity: 0; transform: translateY(24px) scale(.985); }
   to { opacity: 1; transform: translateY(0) scale(1); }

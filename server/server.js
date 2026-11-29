@@ -424,6 +424,28 @@ app.get('/', (_req, res) => {
   res.send('Servidor funcionando');
 });
 
+app.get('/manifest/:codigo', (req, res) => {
+  const codigo = encodeURIComponent(req.params.codigo);
+  const citaPath = `/cita/${codigo}`;
+
+  return res
+    .set('Cache-Control', 'no-store')
+    .set('Content-Type', 'application/manifest+json; charset=utf-8')
+    .json({
+      name: 'La Cita Perfecta',
+      short_name: 'Cita Perfecta',
+      start_url: citaPath,
+      scope: citaPath,
+      display: 'standalone',
+      background_color: '#fff5f5',
+      theme_color: '#e91e63',
+      icons: [
+        { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+        { src: '/icon-512.png', sizes: '512x512', type: 'image/png' }
+      ]
+    });
+});
+
 app.post('/api/admin/login', (req, res) => {
   const { password } = req.body;
 

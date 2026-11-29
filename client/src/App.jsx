@@ -10,6 +10,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/admin" element={<AdminPage />} />
+      <Route path="/cita/:codigoCompleto" element={<InvitadoPage />} />
       <Route path="/rooms/:codigoCompleto/anfitrion" element={<AnfitrionPage />} />
       <Route path="/rooms/:codigoCompleto/invitado" element={<InvitadoPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
