@@ -435,7 +435,7 @@ app.get('/manifest/:codigo', (req, res) => {
       name: 'La Cita Perfecta',
       short_name: 'Cita Perfecta',
       start_url: citaPath,
-      scope: citaPath,
+      scope: '/',
       display: 'standalone',
       background_color: '#fff5f5',
       theme_color: '#e91e63',
