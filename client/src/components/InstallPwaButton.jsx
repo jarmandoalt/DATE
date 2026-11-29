@@ -5,7 +5,7 @@ export default function InstallPwaButton({ codigoCompleto }) {
   const [installPrompt, setInstallPrompt] = useState(null);
   const [isIos, setIsIos] = useState(false);
   const [isInstalled, setIsInstalled] = useState(false);
-  const [showIosInstructions, setShowIosInstructions] = useState(false);
+  const [showInstallInstructions, setShowInstallInstructions] = useState(false);
 
   useEffect(() => {
     localStorage.setItem('miCita', codigoCompleto);
@@ -40,9 +40,7 @@ export default function InstallPwaButton({ codigoCompleto }) {
 
   async function installApp() {
     if (!installPrompt) {
-      if (isIos) {
-        setShowIosInstructions(true);
-      }
+      setShowInstallInstructions(true);
       return;
     }
 
@@ -53,25 +51,28 @@ export default function InstallPwaButton({ codigoCompleto }) {
       console.error('No se pudo abrir la instalación de la cita.', error);
     } finally {
       clearInstallPrompt();
+      setShowInstallInstructions(false);
     }
   }
 
   return (
-    <>
+    <div className="install-app-prompt" hidden={isInstalled}>
+      <p>Instala la app para una mejor experiencia</p>
       <button
         id="btn-instalar"
         className="install-app-button"
         type="button"
-        hidden={isInstalled || (!installPrompt && !isIos)}
         onClick={installApp}
       >
-        Instalar esta cita como App
+        Instalar
       </button>
-      {showIosInstructions && (
+      {showInstallInstructions && (
         <p className="install-app-instructions" role="status">
-          En iPhone: Compartir -&gt; Agregar a pantalla de inicio
+          {isIos
+            ? 'En iPhone: Compartir -> Agregar a pantalla de inicio'
+            : 'Abre el menú del navegador y elige Instalar aplicación o Agregar a pantalla de inicio.'}
         </p>
       )}
-    </>
+    </div>
   );
 }

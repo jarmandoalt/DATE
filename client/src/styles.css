@@ -743,9 +743,28 @@ button:disabled { opacity: .7; cursor: wait; }
 .guest-page-footer .whatsapp-proof-button:hover { background: #1f633b; }
 .event-landing-card .whatsapp-share { width: 100%; }
 .guest-room-page > .event-landing-card { margin: 0; }
+.guest-install-screen { padding-bottom: 160px; }
+.install-app-prompt {
+  position: fixed;
+  z-index: 20;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: max(16px, env(safe-area-inset-left));
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: min(420px, calc(100% - 32px));
+  margin-inline: auto;
+  padding: 14px 18px;
+  border: 1px solid #f0dcda;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .97);
+  box-shadow: 0 8px 28px rgba(72, 39, 50, .18);
+}
+.install-app-prompt[hidden] { display: none; }
+.install-app-prompt > p { margin: 0; text-align: center; }
 .install-app-button { justify-self: center; }
-.install-app-button[hidden] { display: none; }
-.install-app-instructions { justify-self: center; margin: 0; }
+.install-app-instructions { margin: 0; }
 @keyframes event-landing-enter {
   from { opacity: 0; transform: translateY(24px) scale(.985); }
   to { opacity: 1; transform: translateY(0) scale(1); }

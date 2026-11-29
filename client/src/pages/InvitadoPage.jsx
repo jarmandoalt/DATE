@@ -178,7 +178,7 @@ export default function InvitadoPage() {
   ));
   if (!events.length) {
     return (
-      <main className={`room-page guest-room-page ${paletteClass}`}>
+      <main className={`room-page guest-room-page ${paletteClass}${room.esperandoInicio ? ' guest-install-screen' : ''}`}>
         <section className="guest-card">
           {room.esperandoInicio ? (
             <>
