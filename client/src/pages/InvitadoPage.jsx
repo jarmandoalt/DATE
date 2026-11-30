@@ -201,7 +201,10 @@ export default function InvitadoPage() {
             <p>Aún no hay eventos para mostrar.</p>
           )}
           {answerFeedback && <p className="notice" role="status">{answerFeedback}</p>}
-          <GuestPushNotifications codigoCompleto={codigoCompleto} />
+          <GuestPushNotifications
+            codigoCompleto={codigoCompleto}
+            beforeStart={room.esperandoInicio}
+          />
           {room.esperandoInicio && <InstallPwaButton codigoCompleto={codigoCompleto} />}
         </section>
       </main>

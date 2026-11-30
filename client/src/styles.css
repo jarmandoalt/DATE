@@ -766,6 +766,16 @@ button:disabled { opacity: .7; cursor: wait; }
 .install-app-button { justify-self: center; }
 .install-app-instructions { margin: 0; }
 .guest-push-notifications { display: grid; justify-items: center; gap: 8px; }
+.guest-push-before-start {
+  width: 100%;
+  margin-block: 12px;
+  padding: 14px;
+  border: 1px solid #f0dcda;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .8);
+}
+.guest-push-before-start > p { margin: 0; text-align: center; }
+.guest-push-enable-button { font-weight: 700; }
 .guest-push-feedback { margin: 0; font-size: .9rem; }
 @keyframes event-landing-enter {
   from { opacity: 0; transform: translateY(24px) scale(.985); }

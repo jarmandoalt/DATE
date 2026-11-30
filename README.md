@@ -55,3 +55,4 @@ Antes de publicar, desde `client/` ejecuta `npm ci` y `npm run build`. Comprueba
 que el API desplegado responda en su URL y que su `CLIENT_ORIGIN` incluya el
 origen exacto del Worker. Luego prueba la administración, una ruta de invitado
 abierta directamente, la instalación de una cita y la carga de fotos.
+S

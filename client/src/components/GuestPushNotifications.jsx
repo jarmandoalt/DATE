@@ -23,7 +23,7 @@ async function savePushSubscription(codigoCompleto, existingSubscription) {
   });
 }
 
-export default function GuestPushNotifications({ codigoCompleto }) {
+export default function GuestPushNotifications({ codigoCompleto, beforeStart = false }) {
   const [unsupported, setUnsupported] = useState(false);
   const [enabled, setEnabled] = useState(false);
   const [sending, setSending] = useState(false);
@@ -98,8 +98,16 @@ export default function GuestPushNotifications({ codigoCompleto }) {
   }
 
   return (
-    <div className="guest-push-notifications">
-      <button type="button" onClick={enableNotifications} disabled={sending || enabled}>
+    <div className={`guest-push-notifications${beforeStart ? ' guest-push-before-start' : ''}`}>
+      {beforeStart && !enabled && (
+        <p>Activa los avisos antes de que el Anfitrión inicie la sorpresa.</p>
+      )}
+      <button
+        type="button"
+        className={beforeStart ? 'guest-push-enable-button' : undefined}
+        onClick={enableNotifications}
+        disabled={sending || enabled}
+      >
         {sending ? 'Activando…' : enabled ? 'Notificaciones activadas' : 'Activar notificaciones'}
       </button>
       {feedback && <p className="guest-push-feedback" role="status">{feedback}</p>}
